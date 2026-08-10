@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"testing"
+	"time"
 )
 
 func TestResolveBluetoothTarget(t *testing.T) {
@@ -68,5 +69,14 @@ func TestRequireLunaSuccess(t *testing.T) {
 	}
 	if err := requireLunaSuccess(json.RawMessage(`{"returnValue":false,"errorCode":42,"errorText":"nope"}`), "test"); err == nil {
 		t.Fatal("failed Luna response accepted")
+	}
+}
+
+func TestBluetoothTimingConstants(t *testing.T) {
+	if bluetoothSettleTimeout < 20*time.Second {
+		t.Fatalf("settle timeout too short: %s", bluetoothSettleTimeout)
+	}
+	if bluetoothPollInterval <= 0 {
+		t.Fatal("poll interval must be positive")
 	}
 }

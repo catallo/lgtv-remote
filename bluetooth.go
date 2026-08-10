@@ -14,7 +14,11 @@ import (
 	"time"
 )
 
-const bluetoothCommandTimeout = 20 * time.Second
+const (
+	bluetoothCommandTimeout = 20 * time.Second
+	bluetoothSettleTimeout  = 25 * time.Second
+	bluetoothPollInterval   = 2 * time.Second
+)
 
 var bluetoothAddressPattern = regexp.MustCompile(`(?i)^[0-9a-f]{2}(:[0-9a-f]{2}){5}$`)
 
@@ -88,6 +92,9 @@ func connectBluetoothDevice(ip string, cfg Config, address string) (json.RawMess
 	if err := requireLunaSuccess(routeRaw, "Bluetooth sound-output switch"); err != nil {
 		return nil, fmt.Errorf("Bluetooth connected but %w", err)
 	}
+	if err := waitForBluetoothProfile(ip, cfg, address, true); err != nil {
+		return nil, err
+	}
 	return routeRaw, nil
 }
 
@@ -95,11 +102,44 @@ func disconnectBluetoothDevice(ip string, cfg Config, address string) (json.RawM
 	if !bluetoothAddressPattern.MatchString(address) {
 		return nil, fmt.Errorf("invalid Bluetooth address: %s", address)
 	}
-	raw, err := runRootLuna(ip, cfg, "luna://com.webos.service.bluetooth2/a2dp/disconnect", map[string]string{"address": strings.ToLower(address)})
+	address = strings.ToLower(address)
+	raw, err := runRootLuna(ip, cfg, "luna://com.webos.service.bluetooth2/a2dp/disconnect", map[string]string{"address": address})
 	if err != nil {
 		return nil, err
 	}
-	return raw, requireLunaSuccess(raw, "Bluetooth disconnection")
+	if err := requireLunaSuccess(raw, "Bluetooth disconnection"); err != nil {
+		return nil, err
+	}
+	if err := waitForBluetoothProfile(ip, cfg, address, false); err != nil {
+		return nil, err
+	}
+	return raw, nil
+}
+
+func waitForBluetoothProfile(ip string, cfg Config, address string, wantConnected bool) error {
+	deadline := time.Now().Add(bluetoothSettleTimeout)
+	for {
+		devices, err := listBluetoothDevices(ip, cfg)
+		if err == nil {
+			for _, device := range devices {
+				if strings.EqualFold(device.Address, address) {
+					connected := len(device.ConnectedProfiles) > 0
+					if connected == wantConnected {
+						return nil
+					}
+					break
+				}
+			}
+		}
+		if time.Now().After(deadline) {
+			state := "connect"
+			if !wantConnected {
+				state = "disconnect"
+			}
+			return fmt.Errorf("Bluetooth device %s did not %s within %s", address, state, bluetoothSettleTimeout)
+		}
+		time.Sleep(bluetoothPollInterval)
+	}
 }
 
 func resolveBluetoothTarget(target string, cfg Config) (string, error) {
