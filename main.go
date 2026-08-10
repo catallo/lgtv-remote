@@ -46,6 +46,7 @@ Commands:
   text <text>                   Insert text (for search fields)
   sound                         Get current sound output
   sound <output>                Set sound output (tv/headphone/arc/bt/optical)
+  root-status                   Check root, SSH and Homebrew root service
   bt-devices                    List paired Bluetooth devices (rooted TV)
   bt-connect <name|address>     Connect Bluetooth audio device and switch output
   bt-disconnect <name|address>  Disconnect Bluetooth audio device
@@ -124,11 +125,24 @@ func main() {
 		fatal("loading config: %v", err)
 	}
 
+	if cmd == "root-status" {
+		ip := ResolveIP(flagIP, cfg)
+		if ip == "" {
+			fatal("No TV IP address configured. Run 'lgtv setup' or set LGTV_IP.")
+		}
+		printRootStatus(checkRootStatus(ip, cfg))
+		return
+	}
+
 	// Root Bluetooth commands use SSH directly and do not require SSAP pairing.
 	if cmd == "bt-devices" || cmd == "bt-connect" || cmd == "bt-disconnect" {
 		ip := ResolveIP(flagIP, cfg)
 		if ip == "" {
 			fatal("No TV IP address configured. Run 'lgtv setup' or set LGTV_IP.")
+		}
+		status := checkRootStatus(ip, cfg)
+		if !status.BluetoothControl {
+			fatal("This function requires a rooted TV with authenticated SSH: %s", status.Detail)
 		}
 		switch cmd {
 		case "bt-devices":

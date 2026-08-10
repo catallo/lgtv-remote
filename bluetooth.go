@@ -57,11 +57,38 @@ func connectBluetoothDevice(ip string, cfg Config, address string) (json.RawMess
 	if !bluetoothAddressPattern.MatchString(address) {
 		return nil, fmt.Errorf("invalid Bluetooth address: %s", address)
 	}
-	raw, err := runRootLuna(ip, cfg, "luna://com.webos.service.btaudiosrc/connect", map[string]string{"address": strings.ToLower(address)})
+	address = strings.ToLower(address)
+	devices, err := listBluetoothDevices(ip, cfg)
+	if err != nil {
+		return nil, fmt.Errorf("checking paired Bluetooth devices: %w", err)
+	}
+	paired := false
+	for _, device := range devices {
+		if strings.EqualFold(device.Address, address) {
+			paired = true
+			break
+		}
+	}
+	if !paired {
+		return nil, fmt.Errorf("Bluetooth device %s is not paired", address)
+	}
+
+	connectRaw, err := runRootLuna(ip, cfg, "luna://com.webos.service.btaudiosrc/connect", map[string]string{"address": address})
 	if err != nil {
 		return nil, err
 	}
-	return raw, requireLunaSuccess(raw, "Bluetooth connection")
+	if err := requireLunaSuccess(connectRaw, "Bluetooth connection"); err != nil {
+		return nil, err
+	}
+
+	routeRaw, err := runRootLuna(ip, cfg, "luna://com.webos.service.apiadapter/audio/changeSoundOutput", map[string]string{"output": "bt_soundbar"})
+	if err != nil {
+		return nil, fmt.Errorf("Bluetooth connected but sound-output switch failed: %w", err)
+	}
+	if err := requireLunaSuccess(routeRaw, "Bluetooth sound-output switch"); err != nil {
+		return nil, fmt.Errorf("Bluetooth connected but %w", err)
+	}
+	return routeRaw, nil
 }
 
 func disconnectBluetoothDevice(ip string, cfg Config, address string) (json.RawMessage, error) {

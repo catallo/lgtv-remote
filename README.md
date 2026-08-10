@@ -62,6 +62,7 @@ lgtv-remote mute                # Toggle mute
 lgtv-remote sound tv            # TV speakers
 lgtv-remote sound headphone     # Wired output
 lgtv-remote sound arc           # HDMI ARC
+lgtv-remote root-status           # Check whether rooted features are usable
 lgtv-remote bt-devices            # Paired Bluetooth devices (rooted TV)
 lgtv-remote bt-connect airpods    # Request connection to configured device
 lgtv-remote bt-disconnect airpods # Disconnect configured device
@@ -89,6 +90,9 @@ Stored in `~/.config/lgtv-remote/`:
 Override with flags (`-i`, `--key-file`) or env vars (`LGTV_IP`, `LGTV_MAC`).
 
 ### Rooted-TV Bluetooth control
+
+Use `lgtv-remote root-status` to verify Homebrew Channel, SSH authentication,
+uid 0, the Homebrew root service and Bluetooth-control readiness.
 
 Direct Bluetooth device selection requires Homebrew Channel root SSH access with
 public-key authentication. Configure the private key and friendly aliases in
