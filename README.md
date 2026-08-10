@@ -62,6 +62,9 @@ lgtv-remote mute                # Toggle mute
 lgtv-remote sound tv            # TV speakers
 lgtv-remote sound headphone     # Wired output
 lgtv-remote sound arc           # HDMI ARC
+lgtv-remote bt-devices            # Paired Bluetooth devices (rooted TV)
+lgtv-remote bt-connect airpods    # Connect configured device directly
+lgtv-remote bt-disconnect airpods # Disconnect configured device
 lgtv-remote input HDMI_1        # Switch input
 lgtv-remote inputs              # List inputs
 lgtv-remote launch YouTube      # Open app
@@ -84,6 +87,24 @@ Stored in `~/.config/lgtv-remote/`:
 - `client_key.txt` — pairing key (auto-saved)
 
 Override with flags (`-i`, `--key-file`) or env vars (`LGTV_IP`, `LGTV_MAC`).
+
+### Rooted-TV Bluetooth control
+
+Direct Bluetooth device selection requires Homebrew Channel root SSH access with
+public-key authentication. Configure the private key and friendly aliases in
+`config.json`:
+
+```json
+{
+  "root_ssh_key": "/path/to/private/key",
+  "bluetooth_aliases": {
+    "airpods": "aa:bb:cc:dd:ee:ff",
+    "bose": "11:22:33:44:55:66"
+  }
+}
+```
+
+Keep Telnet disabled. Bluetooth addresses are validated before commands are sent.
 
 ## JSON output
 

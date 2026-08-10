@@ -82,6 +82,10 @@ func TestConfigWithSoundAliases(t *testing.T) {
 			"living_room": "external_arc",
 			"bedroom":     "bt_soundbar",
 		},
+		RootSSHKey: "/storage/.ssh/lgtv_tv_ed25519",
+		BluetoothAliases: map[string]string{
+			"airpods": "70:ae:2a:e6:e2:b6",
+		},
 	}
 
 	if err := SaveConfigTo(cfg, path); err != nil {
@@ -95,6 +99,12 @@ func TestConfigWithSoundAliases(t *testing.T) {
 
 	if loaded.SoundAliases["living_room"] != "external_arc" {
 		t.Errorf("sound alias living_room = %q, want external_arc", loaded.SoundAliases["living_room"])
+	}
+	if loaded.RootSSHKey != "/storage/.ssh/lgtv_tv_ed25519" {
+		t.Errorf("root SSH key = %q", loaded.RootSSHKey)
+	}
+	if loaded.BluetoothAliases["airpods"] != "70:ae:2a:e6:e2:b6" {
+		t.Errorf("Bluetooth alias airpods = %q", loaded.BluetoothAliases["airpods"])
 	}
 }
 

@@ -46,6 +46,9 @@ Commands:
   text <text>                   Insert text (for search fields)
   sound                         Get current sound output
   sound <output>                Set sound output (tv/headphone/arc/bt/optical)
+  bt-devices                    List paired Bluetooth devices (rooted TV)
+  bt-connect <name|address>     Connect Bluetooth audio device and switch output
+  bt-disconnect <name|address>  Disconnect Bluetooth audio device
   btn [button...]               Send button press (UP/DOWN/LEFT/RIGHT/ENTER/HOME/BACK...)
   click                         Click at current pointer position
   move <dx> <dy>                Move pointer (relative)
@@ -381,19 +384,29 @@ func main() {
 
 	case "play":
 		_, err = tv.Request("ssap://media.controls/play", nil)
-		if err == nil { output("Play") }
+		if err == nil {
+			output("Play")
+		}
 	case "pause":
 		_, err = tv.Request("ssap://media.controls/pause", nil)
-		if err == nil { output("Pause") }
+		if err == nil {
+			output("Pause")
+		}
 	case "stop":
 		_, err = tv.Request("ssap://media.controls/stop", nil)
-		if err == nil { output("Stop") }
+		if err == nil {
+			output("Stop")
+		}
 	case "rewind":
 		_, err = tv.Request("ssap://media.controls/rewind", nil)
-		if err == nil { output("Rewind") }
+		if err == nil {
+			output("Rewind")
+		}
 	case "ff":
 		_, err = tv.Request("ssap://media.controls/fastForward", nil)
-		if err == nil { output("Fast Forward") }
+		if err == nil {
+			output("Fast Forward")
+		}
 
 	case "info":
 		// Try software info first, fall back gracefully
@@ -433,10 +446,14 @@ func main() {
 
 	case "screen-off":
 		_, err = tv.Request("ssap://com.webos.service.tv.power/turnOffScreen", nil)
-		if err == nil { output("Screen off") }
+		if err == nil {
+			output("Screen off")
+		}
 	case "screen-on":
 		_, err = tv.Request("ssap://com.webos.service.tv.power/turnOnScreen", nil)
-		if err == nil { output("Screen on") }
+		if err == nil {
+			output("Screen on")
+		}
 
 	case "text":
 		if len(cmdArgs) == 0 {
@@ -444,7 +461,9 @@ func main() {
 		}
 		txt := strings.Join(cmdArgs, " ")
 		_, err = tv.Request("ssap://com.webos.service.ime/insertText", map[string]string{"text": txt})
-		if err == nil { output("Text inserted") }
+		if err == nil {
+			output("Text inserted")
+		}
 
 	case "sound":
 		if len(cmdArgs) == 0 {
@@ -483,6 +502,43 @@ func main() {
 			if err == nil {
 				output("Sound output: %s", target)
 			}
+		}
+
+	case "bt-devices":
+		devices, e := listBluetoothDevices(ip, cfg)
+		err = e
+		if err == nil {
+			printBluetoothDevices(devices)
+		}
+
+	case "bt-connect":
+		if len(cmdArgs) == 0 {
+			fatal("Usage: lgtv-remote bt-connect <name|address>")
+		}
+		address, e := resolveBluetoothTarget(strings.Join(cmdArgs, " "), cfg)
+		if e != nil {
+			err = e
+			break
+		}
+		raw, e := connectBluetoothDevice(ip, cfg, address)
+		err = e
+		if err == nil {
+			printJSON(raw, func() { output("Bluetooth device connected: %s", address) })
+		}
+
+	case "bt-disconnect":
+		if len(cmdArgs) == 0 {
+			fatal("Usage: lgtv-remote bt-disconnect <name|address>")
+		}
+		address, e := resolveBluetoothTarget(strings.Join(cmdArgs, " "), cfg)
+		if e != nil {
+			err = e
+			break
+		}
+		raw, e := disconnectBluetoothDevice(ip, cfg, address)
+		err = e
+		if err == nil {
+			printJSON(raw, func() { output("Bluetooth device disconnected: %s", address) })
 		}
 
 	case "btn", "button", "key":

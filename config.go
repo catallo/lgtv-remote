@@ -10,10 +10,12 @@ import (
 
 // Config holds all lgtv configuration.
 type Config struct {
-	IP           string            `json:"ip,omitempty"`
-	MAC          string            `json:"mac,omitempty"`
-	KeyFile      string            `json:"key_file,omitempty"`
-	SoundAliases map[string]string `json:"sound_aliases,omitempty"`
+	IP               string            `json:"ip,omitempty"`
+	MAC              string            `json:"mac,omitempty"`
+	KeyFile          string            `json:"key_file,omitempty"`
+	RootSSHKey       string            `json:"root_ssh_key,omitempty"`
+	SoundAliases     map[string]string `json:"sound_aliases,omitempty"`
+	BluetoothAliases map[string]string `json:"bluetooth_aliases,omitempty"`
 }
 
 // configDir returns ~/.config/lgtv
