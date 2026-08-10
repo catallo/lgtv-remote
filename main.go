@@ -124,6 +124,49 @@ func main() {
 		fatal("loading config: %v", err)
 	}
 
+	// Root Bluetooth commands use SSH directly and do not require SSAP pairing.
+	if cmd == "bt-devices" || cmd == "bt-connect" || cmd == "bt-disconnect" {
+		ip := ResolveIP(flagIP, cfg)
+		if ip == "" {
+			fatal("No TV IP address configured. Run 'lgtv setup' or set LGTV_IP.")
+		}
+		switch cmd {
+		case "bt-devices":
+			devices, e := listBluetoothDevices(ip, cfg)
+			if e != nil {
+				fatal("%v", e)
+			}
+			printBluetoothDevices(devices)
+		case "bt-connect":
+			if len(cmdArgs) == 0 {
+				fatal("Usage: lgtv-remote bt-connect <name|address>")
+			}
+			address, e := resolveBluetoothTarget(strings.Join(cmdArgs, " "), cfg)
+			if e != nil {
+				fatal("%v", e)
+			}
+			raw, e := connectBluetoothDevice(ip, cfg, address)
+			if e != nil {
+				fatal("%v", e)
+			}
+			printJSON(raw, func() { output("Bluetooth connection requested: %s", address) })
+		case "bt-disconnect":
+			if len(cmdArgs) == 0 {
+				fatal("Usage: lgtv-remote bt-disconnect <name|address>")
+			}
+			address, e := resolveBluetoothTarget(strings.Join(cmdArgs, " "), cfg)
+			if e != nil {
+				fatal("%v", e)
+			}
+			raw, e := disconnectBluetoothDevice(ip, cfg, address)
+			if e != nil {
+				fatal("%v", e)
+			}
+			printJSON(raw, func() { output("Bluetooth disconnection requested: %s", address) })
+		}
+		return
+	}
+
 	// WOL doesn't need a WebSocket connection
 	if cmd == "on" {
 		mac := ResolveMAC(cfg)
@@ -502,43 +545,6 @@ func main() {
 			if err == nil {
 				output("Sound output: %s", target)
 			}
-		}
-
-	case "bt-devices":
-		devices, e := listBluetoothDevices(ip, cfg)
-		err = e
-		if err == nil {
-			printBluetoothDevices(devices)
-		}
-
-	case "bt-connect":
-		if len(cmdArgs) == 0 {
-			fatal("Usage: lgtv-remote bt-connect <name|address>")
-		}
-		address, e := resolveBluetoothTarget(strings.Join(cmdArgs, " "), cfg)
-		if e != nil {
-			err = e
-			break
-		}
-		raw, e := connectBluetoothDevice(ip, cfg, address)
-		err = e
-		if err == nil {
-			printJSON(raw, func() { output("Bluetooth device connected: %s", address) })
-		}
-
-	case "bt-disconnect":
-		if len(cmdArgs) == 0 {
-			fatal("Usage: lgtv-remote bt-disconnect <name|address>")
-		}
-		address, e := resolveBluetoothTarget(strings.Join(cmdArgs, " "), cfg)
-		if e != nil {
-			err = e
-			break
-		}
-		raw, e := disconnectBluetoothDevice(ip, cfg, address)
-		err = e
-		if err == nil {
-			printJSON(raw, func() { output("Bluetooth device disconnected: %s", address) })
 		}
 
 	case "btn", "button", "key":

@@ -102,11 +102,14 @@ func runSetup() {
 		}
 	}
 
-	// Step 4: Save config
-	cfg := Config{
-		IP:  ip,
-		MAC: mac,
+	// Step 4: Save config without discarding advanced settings.
+	cfg, err := LoadConfig()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error loading existing config: %v\n", err)
+		os.Exit(1)
 	}
+	cfg.IP = ip
+	cfg.MAC = mac
 	if err := SaveConfig(cfg); err != nil {
 		fmt.Fprintf(os.Stderr, "Error saving config: %v\n", err)
 		os.Exit(1)

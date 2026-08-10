@@ -61,3 +61,12 @@ func TestShellQuote(t *testing.T) {
 		t.Errorf("shellQuote = %q, want %q", got, want)
 	}
 }
+
+func TestRequireLunaSuccess(t *testing.T) {
+	if err := requireLunaSuccess(json.RawMessage(`{"returnValue":true}`), "test"); err != nil {
+		t.Fatalf("success response rejected: %v", err)
+	}
+	if err := requireLunaSuccess(json.RawMessage(`{"returnValue":false,"errorCode":42,"errorText":"nope"}`), "test"); err == nil {
+		t.Fatal("failed Luna response accepted")
+	}
+}

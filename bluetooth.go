@@ -57,14 +57,22 @@ func connectBluetoothDevice(ip string, cfg Config, address string) (json.RawMess
 	if !bluetoothAddressPattern.MatchString(address) {
 		return nil, fmt.Errorf("invalid Bluetooth address: %s", address)
 	}
-	return runRootLuna(ip, cfg, "luna://com.webos.service.btaudiosrc/connect", map[string]string{"address": strings.ToLower(address)})
+	raw, err := runRootLuna(ip, cfg, "luna://com.webos.service.btaudiosrc/connect", map[string]string{"address": strings.ToLower(address)})
+	if err != nil {
+		return nil, err
+	}
+	return raw, requireLunaSuccess(raw, "Bluetooth connection")
 }
 
 func disconnectBluetoothDevice(ip string, cfg Config, address string) (json.RawMessage, error) {
 	if !bluetoothAddressPattern.MatchString(address) {
 		return nil, fmt.Errorf("invalid Bluetooth address: %s", address)
 	}
-	return runRootLuna(ip, cfg, "luna://com.webos.service.bluetooth2/a2dp/disconnect", map[string]string{"address": strings.ToLower(address)})
+	raw, err := runRootLuna(ip, cfg, "luna://com.webos.service.bluetooth2/a2dp/disconnect", map[string]string{"address": strings.ToLower(address)})
+	if err != nil {
+		return nil, err
+	}
+	return raw, requireLunaSuccess(raw, "Bluetooth disconnection")
 }
 
 func resolveBluetoothTarget(target string, cfg Config) (string, error) {
@@ -132,6 +140,24 @@ func runRootLuna(ip string, cfg Config, uri string, payload interface{}) (json.R
 		return nil, fmt.Errorf("root Bluetooth command failed: %v: %s", err, strings.TrimSpace(stderr.String()))
 	}
 	return extractJSONObject(stdout.Bytes())
+}
+
+func requireLunaSuccess(raw json.RawMessage, operation string) error {
+	var response struct {
+		ReturnValue bool   `json:"returnValue"`
+		ErrorText   string `json:"errorText,omitempty"`
+		ErrorCode   int    `json:"errorCode,omitempty"`
+	}
+	if err := json.Unmarshal(raw, &response); err != nil {
+		return fmt.Errorf("decoding %s response: %w", operation, err)
+	}
+	if response.ReturnValue {
+		return nil
+	}
+	if response.ErrorText != "" {
+		return fmt.Errorf("%s failed (%d): %s", operation, response.ErrorCode, response.ErrorText)
+	}
+	return fmt.Errorf("%s failed", operation)
 }
 
 func resolveRootSSHKey(cfg Config) (string, error) {

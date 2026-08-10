@@ -91,7 +91,7 @@ func SaveConfigTo(cfg Config, path string) error {
 		return err
 	}
 	data = append(data, '\n')
-	return os.WriteFile(path, data, 0644)
+	return os.WriteFile(path, data, 0600)
 }
 
 // SaveClientKey saves the client key to ~/.config/lgtv-remote/client_key.txt.

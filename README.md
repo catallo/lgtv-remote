@@ -63,7 +63,7 @@ lgtv-remote sound tv            # TV speakers
 lgtv-remote sound headphone     # Wired output
 lgtv-remote sound arc           # HDMI ARC
 lgtv-remote bt-devices            # Paired Bluetooth devices (rooted TV)
-lgtv-remote bt-connect airpods    # Connect configured device directly
+lgtv-remote bt-connect airpods    # Request connection to configured device
 lgtv-remote bt-disconnect airpods # Disconnect configured device
 lgtv-remote input HDMI_1        # Switch input
 lgtv-remote inputs              # List inputs
@@ -105,6 +105,10 @@ public-key authentication. Configure the private key and friendly aliases in
 ```
 
 Keep Telnet disabled. Bluetooth addresses are validated before commands are sent.
+The TV SSH host key must already be present in the executing user's `known_hosts`;
+the tool deliberately refuses unknown or changed host keys. `bt-connect` uses the
+retail-TV `btaudiosrc` service and requests both connection and audio routing, but
+the final result remains device- and firmware-dependent.
 
 ## JSON output
 
