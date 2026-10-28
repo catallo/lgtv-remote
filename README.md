@@ -6,7 +6,7 @@ Works with LG webOS TVs from 2016 onwards (webOS 3.0+).
 
 ### Pre-built binaries
 
-Binaries are available for every platform Go supports:
+Pre-built binaries are available for the following platforms:
 
 **Linux:** amd64, arm64, arm, 386, mips, mips64, mipsle, mips64le, ppc64, ppc64le, riscv64, s390x, loong64
 
@@ -21,6 +21,36 @@ Binaries are available for every platform Go supports:
 **NetBSD:** amd64, arm64, arm, 386
 
 Download from the [Releases](https://github.com/catallo/lgtv-remote/releases) page.
+
+### Automated builds and releases
+
+[GitHub Actions](https://github.com/catallo/lgtv-remote/actions/workflows/build.yml)
+runs `go test -race` and `go vet`, then cross-compiles all 32 platform/architecture
+combinations listed above with the current stable Go toolchain and CGO disabled.
+It runs on pushes and pull requests to `master`, on version tags matching `v*`,
+and manually through the Actions page.
+
+Each successful run provides a `lgtv-remote-binaries` artifact containing the
+binaries and a `SHA256SUMS` file. Actions artifacts expire after seven days and
+require a GitHub login to download. ZIP downloads do not preserve executable
+permissions; run `chmod +x lgtv-remote-<os>-<arch>` on Unix after extracting.
+Cross-compilation does not imply runtime testing on every target platform.
+
+Pushing a **new** version tag (for example, `v0.2.0`) publishes the same tested
+binaries and checksums as permanent Release assets, with GitHub-generated release
+notes. Existing releases are not overwritten. Ordinary branch builds and manual
+runs do not publish releases. No personal access token or other repository secret
+is needed; only the release job receives write access to repository contents.
+
+To verify a downloaded binary, download `SHA256SUMS` from the same release and run:
+
+```sh
+# Example for Linux amd64; check only the binary you downloaded.
+grep '  lgtv-remote-linux-amd64$' SHA256SUMS | sha256sum --check -
+```
+
+Build output stays in the ignored `dist/` directory and is never committed to Git.
+Older releases, including `v0.1.0`, predate this automation.
 
 ## Install
 
