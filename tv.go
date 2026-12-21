@@ -102,6 +102,18 @@ func (c *TVClient) nextID() string {
 
 // Request sends a command and returns the response payload.
 func (c *TVClient) Request(uri string, payload interface{}) (json.RawMessage, error) {
+	resp, err := c.exchange(uri, payload)
+	if err != nil {
+		return nil, err
+	}
+	if resp.Type == "error" {
+		return nil, fmt.Errorf("TV error: %s", resp.Error)
+	}
+	return resp.Payload, nil
+}
+
+// exchange preserves the complete matching response, including TV error payloads.
+func (c *TVClient) exchange(uri string, payload interface{}) (*SSAPResponse, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
@@ -125,10 +137,7 @@ func (c *TVClient) Request(uri string, payload interface{}) (json.RawMessage, er
 			return nil, fmt.Errorf("reading response: %w", err)
 		}
 		if resp.ID == id {
-			if resp.Type == "error" {
-				return nil, fmt.Errorf("TV error: %s", resp.Error)
-			}
-			return resp.Payload, nil
+			return &resp, nil
 		}
 	}
 }

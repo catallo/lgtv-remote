@@ -187,7 +187,7 @@ func main() {
 		if mac == "" {
 			fatal("No MAC address configured. Run 'lgtv setup' or set LGTV_MAC.")
 		}
-		if err := SendWOL(mac); err != nil {
+		if err := SendWOL(mac, ResolveIP(flagIP, cfg)); err != nil {
 			fatal("WOL failed: %v", err)
 		}
 		output("Wake-on-LAN packet sent to %s", mac)
@@ -502,12 +502,12 @@ func main() {
 		}
 
 	case "screen-off":
-		_, err = tv.Request("ssap://com.webos.service.tv.power/turnOffScreen", nil)
+		err = setScreen(tv.exchange, false)
 		if err == nil {
 			output("Screen off")
 		}
 	case "screen-on":
-		_, err = tv.Request("ssap://com.webos.service.tv.power/turnOnScreen", nil)
+		err = setScreen(tv.exchange, true)
 		if err == nil {
 			output("Screen on")
 		}

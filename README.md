@@ -139,6 +139,25 @@ Configuration:
 
 Override with flags (`-i`, `--key-file`) or env vars (`LGTV_IP`, `LGTV_MAC`).
 
+### Power and screen control
+
+`on` sends the magic packet from the local IPv4 address with the most specific
+subnet matching the TV IP, using that subnet's broadcast address on UDP port 9.
+Without a matching broadcast interface or a valid TV IPv4 address, it falls back
+to `255.255.255.255`. A successful send does not confirm that the TV woke up.
+
+`screen-on` and `screen-off` first call `turnOnScreen` or `turnOffScreen` on
+`ssap://com.webos.service.tvpower/power/` without a payload (newer webOS).
+Only `404 no such service or method` triggers one retry on the legacy
+`ssap://com.webos.service.tv.power/` service with `{"standbyMode":"active"}`.
+
+Only for the legacy webOS 3.5 `500 Application error` with `POWER_ERROR_0005` and
+`returnValue: false`, the CLI checks `getPowerState` once. It accepts only a
+successful, settled `Active` (on) or `Screen Off` (off) response matching the
+command. Availability, timing and the meaning of `Active` for the display
+remain unverified on firmware 06.10.60. If confirmation fails, the CLI
+reports the original error even if the display switched.
+
 ### Rooted-TV Bluetooth control
 
 Use `lgtv-remote root-status` to verify Homebrew Channel, SSH authentication,
