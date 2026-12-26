@@ -554,8 +554,8 @@ func main() {
 				})
 			}
 		} else {
-			target := resolveSoundAlias(cmdArgs[0])
-			_, err = tv.Request("ssap://com.webos.service.apiadapter/audio/changeSoundOutput", map[string]string{"output": target})
+			var target string
+			target, err = setSoundOutput(tv.exchange, cmdArgs[0])
 			if err == nil {
 				output("Sound output: %s", target)
 			}

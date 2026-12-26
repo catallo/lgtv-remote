@@ -158,6 +158,17 @@ command. Availability, timing and the meaning of `Active` for the display
 remain unverified on firmware 06.10.60. If confirmation fails, the CLI
 reports the original error even if the display switched.
 
+### Sound output
+
+`lgtv-remote sound optical` tries `external_optical` first. If the TV replies
+with `500 Application error`, the CLI retries once with `soundbar`, the optical
+output identifier reported to work on webOS 3.5 firmware 06.10.60. The CLI
+prints the identifier that succeeded or reports both failures.
+
+Pairing failures, connection problems and other TV errors do not trigger a retry.
+`sound arc` still uses `external_arc`. To request a specific identifier directly,
+use `sound external_optical` or `sound soundbar`. Each sends a single request.
+
 ### Rooted-TV Bluetooth control
 
 Use `lgtv-remote root-status` to verify Homebrew Channel, SSH authentication,
