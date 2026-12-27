@@ -117,6 +117,8 @@ func TestResolveSoundAlias(t *testing.T) {
 		{"bt", "bt_soundbar"},
 		{"bluetooth", "bt_soundbar"},
 		{"optical", "external_optical"},
+		{"lineout", "lineout"},
+		{"LineOut", "lineout"},
 		{"some_custom_output", "some_custom_output"},
 	}
 	for _, tt := range tests {

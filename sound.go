@@ -26,12 +26,22 @@ func setSoundOutput(exchange func(string, any) (*SSAPResponse, error), name stri
 	if err == nil {
 		return target, nil
 	}
-	// Some webOS 3.5 TVs call optical output "soundbar". Keep raw identifiers literal.
-	if !applicationError || !strings.EqualFold(name, "optical") {
+	if !applicationError {
 		return "", err
 	}
-	if _, fallbackErr := change("soundbar"); fallbackErr != nil {
-		return "", fmt.Errorf("%s: %w; soundbar: %w", target, err, fallbackErr)
+
+	// Match the original alias so explicit TV identifiers stay literal.
+	var fallback string
+	switch strings.ToLower(name) {
+	case "arc", "hdmi_arc", "earc":
+		fallback = "external_speaker"
+	case "optical":
+		fallback = "soundbar"
+	default:
+		return "", err
 	}
-	return "soundbar", nil
+	if _, fallbackErr := change(fallback); fallbackErr != nil {
+		return "", fmt.Errorf("%s: %w; %s: %w", target, err, fallback, fallbackErr)
+	}
+	return fallback, nil
 }

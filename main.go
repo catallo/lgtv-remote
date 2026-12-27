@@ -45,7 +45,7 @@ Commands:
   screen-on                     Turn screen on
   text <text>                   Insert text (for search fields)
   sound                         Get current sound output
-  sound <output>                Set sound output (tv/headphone/arc/bt/optical)
+  sound <output>                Set sound output (tv/headphone/arc/bt/optical/lineout)
   root-status                   Check root, SSH and Homebrew root service
   bt-devices                    List paired Bluetooth devices (rooted TV)
   bt-connect <name|address>     Connect Bluetooth audio device and switch output
@@ -637,6 +637,8 @@ func resolveSoundAlias(name string) string {
 		return "external_arc"
 	case "bt", "bluetooth":
 		return "bt_soundbar"
+	case "lineout":
+		return "lineout"
 	case "optical":
 		return "external_optical"
 	default:

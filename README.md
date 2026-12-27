@@ -112,7 +112,7 @@ This will:
   screen-on                     Turn screen on
   text <text>                   Insert text (for search fields)
   sound                         Get current sound output
-  sound <output>                Set sound output (tv/headphone/arc/bt/optical)
+  sound <output>                Set sound output (tv/headphone/arc/bt/optical/lineout)
   root-status                   Check root, SSH and Homebrew root service
   bt-devices                    List paired Bluetooth devices (rooted TV)
   bt-connect <name|address>     Connect Bluetooth audio device and switch output
@@ -160,14 +160,36 @@ reports the original error even if the display switched.
 
 ### Sound output
 
-`lgtv-remote sound optical` tries `external_optical` first. If the TV replies
-with `500 Application error`, the CLI retries once with `soundbar`, the optical
-output identifier reported to work on webOS 3.5 firmware 06.10.60. The CLI
-prints the identifier that succeeded or reports both failures.
+- `lgtv-remote sound arc` tries `external_arc` first, then `external_speaker` if needed.
+  The aliases `hdmi_arc` and `earc` behave the same way.
+- `lgtv-remote sound optical` tries `external_optical` first, then `soundbar` if needed.
+- `lgtv-remote sound lineout` selects Line Out using `lineout`.
 
-Pairing failures, connection problems and other TV errors do not trigger a retry.
-`sound arc` still uses `external_arc`. To request a specific identifier directly,
-use `sound external_optical` or `sound soundbar`. Each sends a single request.
+ARC and optical retry once only when the TV returns the exact error
+`500 Application error`. Pairing failures, transport failures and other TV
+errors never trigger a retry. The CLI prints the identifier that succeeded
+or reports both failures. Explicit identifiers such as `external_arc`,
+`external_speaker`, `external_optical` and `soundbar` always send one request.
+
+#### Reported compatibility
+
+Thanks to the user who reported these results in
+[issue #4](https://github.com/catallo/lgtv-remote/issues/4) for model
+`HE_DTV_W17H_AFADABAA` running webOS 3.5, firmware `06.10.60`.
+Our automated tests simulate TV responses. We have not independently
+verified these results on that hardware.
+
+| Output | CLI command | Reported working identifier |
+| --- | --- | --- |
+| TV | `sound tv` | `tv_speaker` |
+| HDMI ARC | `sound arc` | `external_speaker` |
+| Optical | `sound optical` | `soundbar` |
+| Bluetooth | `sound bt` | `bt_soundbar` |
+| Line Out | `sound lineout` | `lineout` |
+| Headphones | `sound headphone` | `headphone` |
+
+The user observed the volume scenario `mastervolume_lineout` for Line Out.
+Use `lineout` as the output identifier.
 
 ### Rooted-TV Bluetooth control
 
